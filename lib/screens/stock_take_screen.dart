@@ -243,7 +243,7 @@ class _StockTakeScreenState extends State<StockTakeScreen> {
           children: [
             Column(
               children: [
-                // ── Barcode field ──────────────────────────────────────────
+                // ── Barcode field (Fixed at top) ───────────────────────────
                 Container(
                   color: AppColors.lightGrey,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -280,56 +280,70 @@ class _StockTakeScreenState extends State<StockTakeScreen> {
                   ),
                 ),
                 const Divider(height: 1, color: AppColors.divider),
-                // ── Item details ───────────────────────────────────────────
-                if (_currentItem != null) ...[
-                  Container(
-                    color: AppColors.lightGrey,
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+
+                // ── Scrollable Content Area ────────────────────────────────
+                Expanded(
+                  child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        _infoRow('Item', _currentItem!.itemCode),
-                        const SizedBox(height: 4),
-                        _infoRow('Description :', _currentItem!.description),
-                        const SizedBox(height: 4),
-                        _infoRow('Price', _currentItem!.price),
-                        const SizedBox(height: 4),
-                        _infoRow('Variants', _currentItem!.variants),
-                        const SizedBox(height: 4),
-                        _infoRow('Total QTY', _currentItem!.totalQty.toString(), bold: true),
+                        if (_currentItem != null) ...[
+                          Container(
+                            color: AppColors.lightGrey,
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                            child: Column(
+                              children: [
+                                _infoRow('Item', _currentItem!.itemCode),
+                                const SizedBox(height: 4),
+                                _infoRow('Description :', _currentItem!.description),
+                                const SizedBox(height: 4),
+                                _infoRow('Price', _currentItem!.price),
+                                const SizedBox(height: 4),
+                                _infoRow('Variants', _currentItem!.variants),
+                                const SizedBox(height: 4),
+                                _infoRow('Total QTY', _currentItem!.totalQty.toString(), bold: true),
+                              ],
+                            ),
+                          ),
+                          const Divider(height: 1, color: AppColors.divider),
+                          // ── Batch card ────────────────────────────────────
+                          if (_expandedBatchIndex >= 0 &&
+                              _currentItem!.batches.isNotEmpty)
+                            _BatchCard(
+                              batch: _currentItem!.batches[_expandedBatchIndex],
+                              qtyController: _qtyController,
+                              onClose: _closeBatchCard,
+                            ),
+                        ],
                       ],
                     ),
                   ),
-                  const Divider(height: 1, color: AppColors.divider),
-                  // ── Batch card ────────────────────────────────────────────
-                  if (_expandedBatchIndex >= 0 &&
-                      _currentItem!.batches.isNotEmpty)
-                    _BatchCard(
-                      batch: _currentItem!.batches[_expandedBatchIndex],
-                      qtyController: _qtyController,
-                      onClose: _closeBatchCard,
-                    ),
-                ],
-                const Spacer(),
-                // ── COMPLETE button ───────────────────────────────────────
+                ),
+
+                // ── COMPLETE button (Fixed at bottom, moves with keyboard) ──
                 if (_currentItem != null)
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _onComplete,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryBlue,
-                        foregroundColor: AppColors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.zero,
+                  SafeArea(
+                    top: false,
+                    child: Container(
+                      color: AppColors.primaryBlue, // Carry the color into the safe area
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: _onComplete,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryBlue,
+                          foregroundColor: AppColors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          elevation: 0, // Flat look
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.zero,
+                          ),
                         ),
-                      ),
-                      child: const Text(
-                        'COMPLETE',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.5,
+                        child: const Text(
+                          'COMPLETE',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.5,
+                          ),
                         ),
                       ),
                     ),
